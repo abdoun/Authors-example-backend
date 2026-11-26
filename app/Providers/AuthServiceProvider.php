@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
-use App\User;
-use Illuminate\Support\Facades\Gate;
+use App\JwtUser;
+use Firebase\JWT\JWT;
+use Firebase\JWT\Key;
 use Illuminate\Support\ServiceProvider;
+use Throwable;
 
 class AuthServiceProvider extends ServiceProvider
 {
@@ -25,20 +27,33 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        // Here you may define how you wish users to be authenticated for your Lumen
-        // application. The callback which receives the incoming request instance
-        // should return either a User instance or null. You're free to obtain
-        // the User instance via an API token or any other method necessary.
-
+        // The JWT is issued by the separate auth backend and verified locally
+        // using the shared JWT_SECRET. No lookup in the local users table is
+        // needed: the identity comes from the verified token claims.
         $this->app['auth']->viaRequest('api', function ($request) {
-            if ($request->header('Authorization')) {
-                $key = explode(' ',$request->header('Authorization'));
-                $user = User::where('api_key', $key[1])->first();
-                if(!empty($user)){
-                $request->request->add(['userid' => $user->id]);
+            $header = $request->header('Authorization');
+
+            if (!$header || !preg_match('/^Bearer\s+(.+)$/i', trim($header), $matches)) {
+                return null;
+            }
+
+            $secret = env('JWT_SECRET');
+
+            if (!$secret) {
+                return null;
+            }
+
+            try {
+                $claims = JWT::decode(trim($matches[1]), new Key($secret, 'HS256'));
+
+                if (empty($claims->id)) {
+                    return null;
                 }
-                return $user;
-                }
+
+                return new JwtUser($claims->id, $claims->name ?? null, $claims->email ?? null);
+            } catch (Throwable $e) {
+                return null;
+            }
         });
     }
 }

@@ -23,11 +23,6 @@ $router->get('/', function () use ($router) {
     return $router->app->version();
 });
 
-// Public routes (no auth)
-$router->group(['prefix' => 'api'], function () use ($router) {
-    $router->get('login', ['uses' => 'UserController@authenticate']);
-});
-
 $router->group(['prefix' => 'api', 'middleware' => 'auth'], function () use ($router) {
     $router->get('authors',  ['uses' => 'AuthorController@showAllAuthors']);
 

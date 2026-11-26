@@ -35,14 +35,16 @@ class AuthorController extends Controller
             'location' => 'required|alpha'
         ]);
 
-        if(Auth::user()->author()->Create($request->all())){
-            //$author = Author::create($request->all());
+        $author = Author::create(array_merge(
+            $request->all(),
+            ['user_id' => Auth::id()]
+        ));
 
-            ///return response()->json($author, 201);
+        if ($author) {
             return response()->json(['status' => 'success']);
-        }else{
-            return response()->json(['status' => 'fail']);
         }
+
+        return response()->json(['status' => 'fail']);
 
     }
 
