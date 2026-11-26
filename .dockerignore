@@ -1,0 +1,10 @@
+.git
+.gitignore
+.idea
+vendor
+node_modules
+.env
+.env.docker
+*.log
+storage/logs/*.log
+README.md

@@ -31,6 +31,37 @@ Run by apache and mysql or by:
 $ php -S localhost:8000 -t public
 ```
 
+## Docker (Debian 13 Trixie)
+
+The Compose stack builds the API image and starts a private MySQL 8 container.
+All settings live in a gitignored `.env` file, so no secrets are baked into the
+image or committed. Compose loads `.env` automatically, so a plain
+`docker compose up -d` is enough (no `--env-file` flag) — this also works for
+Git-driven rebuilds that just run `docker compose up -d`.
+
+```bash
+cp .env.example .env
+# edit .env: set MYSQL_ROOT_PASSWORD and the shared JWT_SECRET
+chmod 600 .env
+docker compose up -d --build
+```
+
+Keep `.env` in the project directory on the server: git updates leave it alone,
+but a fresh clone will not contain it (it is deliberately gitignored). Recreate
+it from `.env.example` before the first `up` on a new machine.
+
+- API: `http://<server-ip>:8087` (host port controlled by `APP_PORT`)
+- MySQL is internal to the Compose network only (`db:3306`); it is not published on the host.
+- Prepare the database: `docker compose exec app php artisan migrate:fresh --force`
+  (the repository's seeders still call the removed legacy `factory()` helper,
+  so `--seed` currently fails; that is unrelated to the container)
+- Logs: `docker compose logs -f app`
+- Stop: `docker compose down` (add `-v` to also drop the database volume)
+
+`JWT_SECRET` in `.env` must be the same long random value used by the Node auth
+backend and the employee API; otherwise their tokens will be rejected with
+`401`. Only port `8087` needs to be opened in the Debian firewall.
+
 # Authentication
 
 There is no login endpoint in this API. Log in at the auth backend

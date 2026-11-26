@@ -1,0 +1,41 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: authors-api-db
+    restart: unless-stopped
+    env_file:
+      - .env
+    # Internal only: the app reaches MySQL over the Compose network as db:3306.
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\""]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: authors-api:local
+    container_name: authors-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      # One source of truth: database settings come from .env.docker.
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_DATABASE: "${MYSQL_DATABASE}"
+      DB_USERNAME: root
+      DB_PASSWORD: "${MYSQL_ROOT_PASSWORD}"
+    ports:
+      - "${APP_PORT:-8087}:80"
+
+volumes:
+  mysql-data:
