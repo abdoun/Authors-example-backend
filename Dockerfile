@@ -25,6 +25,13 @@ FROM php:8.4.28-apache
 RUN a2enmod rewrite \
     && docker-php-ext-install pdo_mysql
 
+# Laravel 10 emits PHP 8.4 deprecation notices that Lumen's error handler
+# converts into exceptions; hide them so they cannot turn into HTTP 500s.
+RUN printf '%s\n' \
+        'error_reporting=E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED' \
+        'display_errors=Off' \
+        > /usr/local/etc/php/conf.d/zz-lumen.ini
+
 # Point Apache at Lumen's public directory and allow the .htaccess rewrite rules.
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' \
