@@ -52,9 +52,11 @@ it from `.env.example` before the first `up` on a new machine.
 
 - API: `http://<server-ip>:8087` (host port controlled by `APP_PORT`)
 - MySQL is internal to the Compose network only (`db:3306`); it is not published on the host.
-- Prepare the database: `docker compose exec app php artisan migrate:fresh --force`
-  (the repository's seeders still call the removed legacy `factory()` helper,
-  so `--seed` currently fails; that is unrelated to the container)
+- Migrations run automatically inside the API container: its entrypoint waits
+  for MySQL (Compose healthcheck), runs `php artisan migrate --force`, then
+  starts Apache. It is idempotent, so redeploying keeps existing data.
+- Seed data is not loaded: the repository's seeders still call the removed
+  legacy `factory()` helper, so `db:seed` fails (unrelated to the container).
 - Logs: `docker compose logs -f app`
 - Stop: `docker compose down` (add `-v` to also drop the database volume)
 

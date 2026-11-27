@@ -28,7 +28,7 @@ services:
     env_file:
       - .env
     environment:
-      # One source of truth: database settings come from .env.docker.
+      # One source of truth: database settings come from .env.
       DB_CONNECTION: mysql
       DB_HOST: db
       DB_DATABASE: "${MYSQL_DATABASE}"

@@ -47,4 +47,10 @@ RUN mkdir -p storage/framework/cache storage/framework/sessions \
         storage/framework/views storage/logs bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache
 
+COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
+
 EXPOSE 80
+
+# Migrations run on container start (idempotent), then Apache serves the API.
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
