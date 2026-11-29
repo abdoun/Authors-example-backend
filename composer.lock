@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9be0fd62ffb47ce970f2669a04c6f0fc",
+    "content-hash": "88df6e8e76b7f4a630632fa66e7af716",
     "packages": [
         {
             "name": "brick/math",
@@ -2384,6 +2384,7 @@
                 "issues": "https://github.com/laravel/lumen-framework/issues",
                 "source": "https://github.com/laravel/lumen-framework"
             },
+            "abandoned": true,
             "time": "2024-11-26T15:27:51+00:00"
         },
         {
@@ -7219,7 +7220,7 @@
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
-        "php": "~8.4.27"
+        "php": "~8.4.28"
     },
     "platform-dev": [],
     "plugin-api-version": "2.2.0"
