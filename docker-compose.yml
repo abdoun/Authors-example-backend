@@ -11,8 +11,8 @@ services:
       # Low-memory tuning for MySQL 8.0 (see docker/mysql/my.cnf).
       - ./docker/mysql/my.cnf:/etc/mysql/conf.d/tuning.cnf:ro
     # Hard cap so a misconfiguration can never starve the rest of the host.
-    # Tuned MySQL idles around 110-140 MB; 256M leaves headroom for spikes.
-    mem_limit: 256M
+    # Tuned MySQL idles around 70 MB and peaks near 90 MB under load.
+    mem_limit: 128M
     healthcheck:
       # A fresh MySQL volume can take ~2-3 minutes to initialize on a slow server.
       # A short start_period marks it unhealthy before it is ready, which aborts
