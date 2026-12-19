@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---------- dependencies ----------
-FROM php:8.4.28-cli AS vendor
+FROM php:8.4.29-cli AS vendor
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
@@ -20,7 +20,7 @@ RUN composer install \
     --optimize-autoloader
 
 # ---------- runtime ----------
-FROM php:8.4.28-apache
+FROM php:8.4.29-apache
 
 RUN a2enmod rewrite \
     && docker-php-ext-install pdo_mysql

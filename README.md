@@ -1,6 +1,6 @@
 # Authors-example
 
-REST API built with Laravel Lumen 10 and PHP 8.4.28
+REST API built with Laravel Lumen 10 and PHP 8.4.29
 - authentication by JWT issued by the separate auth backend
 - crud function for authors
 
